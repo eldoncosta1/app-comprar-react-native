@@ -6,6 +6,12 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     gap: 7,
   },
+  statusContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    flex: 1,
+  },
   description: {
     flex: 1,
     fontSize: 14,

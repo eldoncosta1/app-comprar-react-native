@@ -38,9 +38,31 @@ async function save(items: ItemStorage[]): Promise<void> {
   }
 }
 
+async function clear(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(ITEMS_STORAGE_KEY);
+  } catch (error) {
+    throw new Error("CLEAR_ITEMS " + error);
+  }
+}
+
+async function toggleStatus(id: string): Promise<void> {
+  const items = await getItems();
+  const item = items.find((item) => item.id === id);
+  if (item) {
+    item.status =
+      item.status === FilterStatus.PEDING
+        ? FilterStatus.DONE
+        : FilterStatus.PEDING;
+    await save(items);
+  }
+}
+
 export const itemsStorage = {
   getItems,
   addItem,
   removeItem,
   getByStatus,
+  clear,
+  toggleStatus,
 };

@@ -18,11 +18,15 @@ type Props = {
 export function Item({ data, onRemove, onStatusChange }: Props) {
   return (
     <View style={styles.container}>
-      <TouchableOpacity activeOpacity={0.8} onPress={onStatusChange}>
+      <TouchableOpacity
+        activeOpacity={0.8}
+        onPress={onStatusChange}
+        style={styles.statusContainer}
+      >
         <StatusIcon status={data.status} />
-      </TouchableOpacity>
 
-      <Text style={styles.description}>{data.description}</Text>
+        <Text style={styles.description}>{data.description}</Text>
+      </TouchableOpacity>
 
       <TouchableOpacity activeOpacity={0.8} onPress={onRemove}>
         <Trash2 size={18} color="#828282" />

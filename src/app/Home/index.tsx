@@ -10,6 +10,7 @@ import {
   Alert,
   FlatList,
   Image,
+  Keyboard,
   Text,
   TouchableOpacity,
   View,
@@ -35,27 +36,73 @@ export function Home() {
       status: FilterStatus.PEDING,
     };
 
-    const newItems = await itemsStorage.addItem(newItem);
-    setItems(newItems);
-    setDescription("");
-  }
-
-  // function handleRemoveItem(item: Item) {
-  //   setItems(items.filter((i) => i.id !== item.id));
-  // }
-
-  async function getItemsByStatus(status: FilterStatus) {
     try {
-      const items = await itemsStorage.getByStatus(status);
-
-      setItems(items);
+      await itemsStorage.addItem(newItem);
+      await getItemsByStatus();
+      Alert.alert("Adicionado", `Adicionado ${description}`);
     } catch (error) {
-      Alert.alert("Erro ao buscar itens", "Erro ao buscar itens");
+      Alert.alert("Adicionar", "Erro ao adicionar item");
+    } finally {
+      setDescription("");
+      setFilter(FilterStatus.PEDING);
+      Keyboard.dismiss();
     }
   }
 
+  async function handleRemoveItem(item: ItemStorage) {
+    try {
+      await itemsStorage.removeItem(item.id);
+      await getItemsByStatus();
+
+      setItems(items.filter((i) => i.id !== item.id));
+    } catch (error) {
+      Alert.alert("Remover", "Erro ao remover item");
+    }
+  }
+
+  function handleClear() {
+    Alert.alert("Limpar", "Deseja remover todos os itens?", [
+      {
+        text: "Não",
+        style: "cancel",
+      },
+      {
+        text: "Sim",
+        style: "destructive",
+        onPress: handleClearItems,
+      },
+    ]);
+  }
+
+  async function handleClearItems() {
+    try {
+      await itemsStorage.clear();
+      setItems([]);
+      setFilter(FilterStatus.PEDING);
+    } catch (error) {
+      Alert.alert("Limpar", "Erro ao remover os itens");
+    }
+  }
+  async function getItemsByStatus() {
+    try {
+      const items = await itemsStorage.getByStatus(filter);
+
+      setItems(items);
+    } catch (error) {
+      Alert.alert("Erro", "Erro ao buscar itens");
+    }
+  }
+
+  async function handleToggleStatus(item: ItemStorage) {
+    try {
+      await itemsStorage.toggleStatus(item.id);
+      await getItemsByStatus();
+    } catch (error) {
+      Alert.alert("Status", "Erro ao alterar status do item");
+    }
+  }
   useEffect(() => {
-    getItemsByStatus(filter);
+    getItemsByStatus();
   }, [filter]);
 
   return (
@@ -82,7 +129,7 @@ export function Home() {
             />
           ))}
 
-          <TouchableOpacity style={styles.clearButton}>
+          <TouchableOpacity style={styles.clearButton} onPress={handleClear}>
             <Text style={styles.clearText}>Limpar</Text>
           </TouchableOpacity>
         </View>
@@ -94,8 +141,8 @@ export function Home() {
             <Item
               key={item.id}
               data={item}
-              onRemove={() => {}}
-              onStatusChange={() => {}}
+              onRemove={() => handleRemoveItem(item)}
+              onStatusChange={() => handleToggleStatus(item)}
             />
           )}
           showsVerticalScrollIndicator={false}
